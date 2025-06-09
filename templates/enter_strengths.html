@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter Your Family's Strengths</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-family: inherit;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+        input[type="number"], input[type="text"], input[type="password"], select {
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-family: inherit;
+        }
+        input[type="number"] {
+            width: 80px;
+        }
+        input[type="text"], input[type="password"] {
+            flex: 1;
+            margin: 5px;
+        }
+        select {
+            flex: 1;
+            margin: 5px;
+        }
+        .examples {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 0.9em;
+        }
+        .submit-btn {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: transform 0.3s;
+            width: 100%;
+        }
+        .submit-btn:hover {
+            transform: scale(1.02);
+            background: #ff5252;
+        }
+        .back-link {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .flash-message {
+            background: rgba(255,107,107,0.8);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .family-member {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            backdrop-filter: blur(10px);
+        }
+        .member-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .member-header h3 {
+            margin: 0;
+            color: #ffd700;
+        }
+        .remove-member {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+        }
+        .remove-member:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .field-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .add-member-btn {
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 15px 0;
+            transition: background 0.3s;
+        }
+        .add-member-btn:hover {
+            background: #26a69a;
+        }
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .loading-content {
+            text-align: center;
+            color: white;
+            max-width: 500px;
+            padding: 40px;
+        }
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid rgba(255,255,255,0.3);
+            border-top: 6px solid #ff6b6b;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 30px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-steps {
+            margin-top: 30px;
+        }
+        .step {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+        .step.active {
+            background: rgba(255,107,107,0.3);
+            opacity: 1;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('home') }}" class="back-link">← Back to Home</a>
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <h1>🌟 Tell Us About Your Family!</h1>
+        
+        <form method="POST" action="{{ url_for('generate_heroes') }}" id="familyForm">
+            <!-- API Key Section -->
+            <div class="form-group">
+                <label for="api_key">🔑 OpenAI API Key</label>
+                <input type="password" name="api_key" id="api_key" placeholder="sk-..." required>
+                <small style="opacity: 0.8;">Don't have one? Get it from <a href="https://platform.openai.com/api-keys" target="_blank" style="color: #ffd700;">OpenAI</a></small>
+            </div>
+            
+            <!-- Family Members Section -->
+            <div class="form-group">
+                <label>👨‍👩‍👧‍👦 Family Members</label>
+                <button type="button" class="add-member-btn" onclick="loadTestFamily()" style="margin-bottom: 15px; background: #9c27b0;">🧪 Load Test Family (for testing)</button>
+                <div id="family-members">
+                    <!-- Default first member -->
+                    <div class="family-member" data-member="0">
+                        <div class="member-header">
+                            <h3>Family Member 1</h3>
+                            <button type="button" class="remove-member" onclick="removeMember(0)">❌</button>
+                        </div>
+                        <div class="member-fields">
+                            <div class="field-row">
+                                <input type="text" name="members[0][name]" placeholder="Name" required>
+                                <input type="number" name="members[0][age]" placeholder="Age" min="1" max="100" required>
+                                <select name="members[0][gender]" required>
+                                    <option value="">Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
+                            </div>
+                            <div class="field-row">
+                                <input type="text" name="members[0][hair_color]" placeholder="Hair Color">
+                                <input type="text" name="members[0][eye_color]" placeholder="Eye Color">
+                                <input type="text" name="members[0][favorite_colors]" placeholder="Favorite Colors">
+                            </div>
+                            <div class="field-row">
+                                <label style="display: flex; align-items: center; gap: 10px; color: white; font-size: 0.9em;">
+                                    <input type="checkbox" name="members[0][glasses]" value="true">
+                                    👓 Wears Glasses
+                                </label>
+                            </div>
+                            <textarea name="members[0][skills]" placeholder="Skills, talents, hobbies, and things they're really good at..." rows="3" required></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="button" class="add-member-btn" onclick="addMember()">➕ Add Another Family Member</button>
+            </div>
+            
+            <button type="submit" class="submit-btn" id="generateBtn">🚀 Generate Our Superheroes!</button>
+        </form>
+        
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <h2>🎨 Creating Your Amazing Superheroes!</h2>
+                <p>This may take a minute... We're designing unique heroes based on your family's talents!</p>
+                <div class="loading-steps">
+                    <div class="step" id="step1">🧠 Analyzing family strengths...</div>
+                    <div class="step" id="step2">⚡ Generating superpowers...</div>
+                    <div class="step" id="step3">🎭 Creating hero identities...</div>
+                    <div class="step" id="step4">🖼️ Drawing hero portraits...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let memberCount = 1;
+
+        function addMember() {
+            const container = document.getElementById('family-members');
+            const memberDiv = document.createElement('div');
+            memberDiv.className = 'family-member';
+            memberDiv.setAttribute('data-member', memberCount);
+            
+            memberDiv.innerHTML = `
+                <div class="member-header">
+                    <h3>Family Member ${memberCount + 1}</h3>
+                    <button type="button" class="remove-member" onclick="removeMember(${memberCount})">❌</button>
+                </div>
+                <div class="member-fields">
+                    <div class="field-row">
+                        <input type="text" name="members[${memberCount}][name]" placeholder="Name" required>
+                        <input type="number" name="members[${memberCount}][age]" placeholder="Age" min="1" max="100" required>
+                        <select name="members[${memberCount}][gender]" required>
+                            <option value="">Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    <div class="field-row">
+                        <input type="text" name="members[${memberCount}][hair_color]" placeholder="Hair Color">
+                        <input type="text" name="members[${memberCount}][eye_color]" placeholder="Eye Color">
+                        <input type="text" name="members[${memberCount}][favorite_colors]" placeholder="Favorite Colors">
+                    </div>
+                    <div class="field-row">
+                        <label style="display: flex; align-items: center; gap: 10px; color: white; font-size: 0.9em;">
+                            <input type="checkbox" name="members[${memberCount}][glasses]" value="true">
+                            👓 Wears Glasses
+                        </label>
+                    </div>
+                    <textarea name="members[${memberCount}][skills]" placeholder="Skills, talents, hobbies, and things they're really good at..." rows="3" required></textarea>
+                </div>
+            `;
+            
+            container.appendChild(memberDiv);
+            memberCount++;
+            updateRemoveButtons();
+        }
+
+        function removeMember(index) {
+            const member = document.querySelector(`[data-member="${index}"]`);
+            if (member) {
+                member.remove();
+                updateMemberNumbers();
+            }
+        }
+
+        function updateMemberNumbers() {
+            const members = document.querySelectorAll('.family-member');
+            members.forEach((member, index) => {
+                const header = member.querySelector('h3');
+                header.textContent = `Family Member ${index + 1}`;
+            });
+            updateRemoveButtons();
+        }
+
+        function updateRemoveButtons() {
+            const members = document.querySelectorAll('.family-member');
+            const removeButtons = document.querySelectorAll('.remove-member');
+            
+            removeButtons.forEach(button => {
+                button.style.display = members.length > 1 ? 'block' : 'none';
+            });
+        }
+
+        // Form submission with loading screen
+        document.getElementById('familyForm').addEventListener('submit', function() {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.style.display = 'flex';
+            
+            // Count number of family members for progress tracking
+            const familyMembers = document.querySelectorAll('.family-member');
+            const numHeroes = familyMembers.length;
+            
+            // Update the loading text to show how many heroes we're creating
+            const loadingTitle = overlay.querySelector('h2');
+            loadingTitle.textContent = `🎨 Creating ${numHeroes} Amazing Superheroes!`;
+            
+            // Animate through the steps with hero-specific progress
+            const steps = [
+                { id: 'step1', text: '🧠 Analyzing family strengths...', duration: 2000 },
+                { id: 'step2', text: `⚡ Generating ${numHeroes} unique superpowers...`, duration: 4000 },
+                { id: 'step3', text: `🎭 Creating ${numHeroes} hero identities...`, duration: 6000 },
+                { id: 'step4', text: `🖼️ Drawing ${numHeroes} hero portraits...`, duration: 8000 }
+            ];
+            
+            let currentStep = 0;
+            let heroProfilesCreated = 0;
+            let heroImagesCreated = 0;
+            
+            // Function to update step text with progress
+            function updateStepProgress() {
+                if (currentStep === 2) { // Creating hero identities
+                    heroProfilesCreated = Math.min(heroProfilesCreated + 1, numHeroes);
+                    document.getElementById('step3').textContent = 
+                        `🎭 Created ${heroProfilesCreated} of ${numHeroes} hero identities...`;
+                } else if (currentStep === 3) { // Drawing portraits
+                    heroImagesCreated = Math.min(heroImagesCreated + 1, numHeroes);
+                    document.getElementById('step4').textContent = 
+                        `🖼️ Generated ${heroImagesCreated} of ${numHeroes} hero portraits...`;
+                }
+            }
+            
+            // Initial step activation
+            function activateStep(stepIndex) {
+                if (stepIndex > 0 && steps[stepIndex - 1]) {
+                    document.getElementById(steps[stepIndex - 1].id).classList.remove('active');
+                }
+                if (stepIndex < steps.length) {
+                    const step = steps[stepIndex];
+                    const stepElement = document.getElementById(step.id);
+                    stepElement.textContent = step.text;
+                    stepElement.classList.add('active');
+                    
+                    // Start progress updates for profile and image creation steps
+                    if (stepIndex === 2 || stepIndex === 3) {
+                        const progressInterval = setInterval(() => {
+                            updateStepProgress();
+                            if ((stepIndex === 2 && heroProfilesCreated >= numHeroes) ||
+                                (stepIndex === 3 && heroImagesCreated >= numHeroes)) {
+                                clearInterval(progressInterval);
+                            }
+                        }, Math.max(500, step.duration / (numHeroes + 1)));
+                    }
+                }
+            }
+            
+            // Step progression
+            const stepInterval = setInterval(() => {
+                activateStep(currentStep);
+                currentStep++;
+                if (currentStep >= steps.length) {
+                    clearInterval(stepInterval);
+                }
+            }, 3000);
+            
+            // Start immediately
+            activateStep(0);
+        });
+
+        // Load test family data
+        function loadTestFamily() {
+            // Clear existing members first
+            const container = document.getElementById('family-members');
+            container.innerHTML = '';
+            memberCount = 0;
+            
+            // Test family data
+            const testFamily = [
+                { name: 'Jessica', age: 38, gender: 'female', hair_color: 'blonde', eye_color: 'blue', favorite_colors: 'pink, blue', glasses: false, skills: 'kind, loving, loves decor, fun, cheerful, sweet' },
+                { name: 'Dave', age: 43, gender: 'male', hair_color: 'brown', eye_color: 'green', favorite_colors: 'blue, green', glasses: true, skills: 'funny, smart, data science, loves reading' },
+                { name: 'Olin', age: 16, gender: 'male', hair_color: 'brown', eye_color: 'green', favorite_colors: 'blue, black', glasses: false, skills: 'funny, great at math, loves reading and rubic cubes, loves magic the gathering' },
+                { name: 'Grayson', age: 11, gender: 'male', hair_color: 'red', eye_color: 'hazel', favorite_colors: 'red, blue', glasses: false, skills: 'loves sports, hard working, loyal, love rollercoasters, loves board games' },
+                { name: 'Anders', age: 10, gender: 'male', hair_color: 'blonde', eye_color: 'blue', favorite_colors: 'green, yellow', glasses: true, skills: 'loves age appropriate risk, loves reading, loves improv' },
+                { name: 'Hudson', age: 9, gender: 'male', hair_color: 'blonde', eye_color: 'blue', favorite_colors: 'blue, orange', glasses: false, skills: 'great at sharing, loves stuffed animals, cute, great at hugs' }
+            ];
+            
+            // Create members from test data
+            testFamily.forEach((member, index) => {
+                const memberDiv = document.createElement('div');
+                memberDiv.className = 'family-member';
+                memberDiv.setAttribute('data-member', index);
+                
+                memberDiv.innerHTML = `
+                    <div class="member-header">
+                        <h3>Family Member ${index + 1}</h3>
+                        <button type="button" class="remove-member" onclick="removeMember(${index})">❌</button>
+                    </div>
+                    <div class="member-fields">
+                        <div class="field-row">
+                            <input type="text" name="members[${index}][name]" placeholder="Name" value="${member.name}" required>
+                            <input type="number" name="members[${index}][age]" placeholder="Age" min="1" max="100" value="${member.age}" required>
+                            <select name="members[${index}][gender]" required>
+                                <option value="">Gender</option>
+                                <option value="male" ${member.gender === 'male' ? 'selected' : ''}>Male</option>
+                                <option value="female" ${member.gender === 'female' ? 'selected' : ''}>Female</option>
+                            </select>
+                        </div>
+                        <div class="field-row">
+                                                <input type="text" name="members[${index}][hair_color]" placeholder="Hair Color" value="${member.hair_color}">
+                    <input type="text" name="members[${index}][eye_color]" placeholder="Eye Color" value="${member.eye_color}">
+                    <input type="text" name="members[${index}][favorite_colors]" placeholder="Favorite Colors" value="${member.favorite_colors}">
+                </div>
+                <div class="field-row">
+                    <label style="display: flex; align-items: center; gap: 10px; color: white; font-size: 0.9em;">
+                        <input type="checkbox" name="members[${index}][glasses]" value="true" ${member.glasses ? 'checked' : ''}>
+                        👓 Wears Glasses
+                    </label>
+                </div>
+                        <textarea name="members[${index}][skills]" placeholder="Skills, talents, hobbies, and things they're really good at..." rows="3" required>${member.skills}</textarea>
+                    </div>
+                `;
+                
+                container.appendChild(memberDiv);
+            });
+            
+            memberCount = testFamily.length;
+            updateRemoveButtons();
+        }
+
+        // Initialize
+        updateRemoveButtons();
+    </script>
+</body>
+</html> 

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Scripts</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        h1 { color: #2c3e50; text-align: center; }
+        ul { list-style-type: none; padding: 0; }
+        li { margin-bottom: 10px; background-color: #fff; padding: 15px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        a { text-decoration: none; color: #3498db; font-weight: bold; }
+        a:hover { color: #2980b9; }
+        .container { max-width: 800px; margin: auto; background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        nav { margin-bottom: 20px; text-align: center; }
+        nav a { margin: 0 15px; font-size: 1.1em; }
+        .no-scripts { text-align: center; font-size: 1.2em; color: #777; margin-top: 30px;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="{{ url_for('list_profiles') }}">View Hero Profiles</a>
+        </nav>
+        <h1>Available Scripts</h1>
+        {% if scripts %}
+            <ul>
+                {% for script_file in scripts %}
+                    <li><a href="{{ url_for('view_script', filename=script_file) }}">{{ script_file.replace("comic_script_", "script_").replace(".txt", "") }}</a></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="no-scripts">No scripts found. Go generate some!</p>
+        {% endif %}
+    </div>
+</body>
+</html> 

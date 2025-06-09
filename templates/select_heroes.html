@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Amazing Superheroes!</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .heroes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .hero-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s;
+        }
+        .hero-card:hover {
+            transform: translateY(-5px);
+        }
+        .hero-card.selected {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid #ff6b6b;
+        }
+        .hero-image {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .trading-card-img {
+            max-width: 120px;
+            max-height: 160px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+        }
+        .trading-card-img:hover {
+            transform: scale(1.05);
+        }
+        .hero-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+        .hero-info {
+            margin: 10px 0;
+        }
+        .hero-info strong {
+            color: #ffd700;
+        }
+        .checkbox-container {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            font-size: 1.1em;
+        }
+        .checkbox-container input {
+            margin-right: 10px;
+            transform: scale(1.5);
+        }
+        .conflict-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            backdrop-filter: blur(10px);
+        }
+        .conflict-section h2 {
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-family: inherit;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+        .examples-small {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+        .submit-btn {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: transform 0.3s;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .submit-btn:hover {
+            transform: scale(1.02);
+            background: #ff5252;
+        }
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .back-link {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .selection-counter {
+            text-align: center;
+            font-size: 1.2em;
+            margin: 20px 0;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('enter_strengths') }}" class="back-link">← Create Different Heroes</a>
+        
+        <h1>🦸‍♀️ Meet Your Superheroes! 🦸‍♂️</h1>
+        
+        <form method="POST" action="{{ url_for('create_script') }}" id="heroForm">
+            <div class="selection-counter" id="counter">
+                Select the heroes you want in your adventure! (0 selected)
+            </div>
+            
+            <div class="heroes-grid">
+                {% for hero in heroes %}
+                <div class="hero-card" data-index="{{ loop.index0 }}">
+                    {% if hero.get('trading_card_image') %}
+                    <div class="hero-image">
+                        <img src="{{ url_for('static', filename=hero.get('trading_card_image')) }}" alt="{{ hero.get('hero_name', 'Hero') }} Trading Card" class="trading-card-img">
+                    </div>
+                    {% endif %}
+                    <div class="hero-name">{{ hero.get('hero_name', 'Unknown Hero') }}</div>
+                    <div class="hero-info"><strong>Real Identity:</strong> {{ hero.get('real_name', 'Unknown') }}</div>
+                    <div class="hero-info"><strong>Age:</strong> {{ hero.get('age', 'Unknown') }}</div>
+                    <div class="hero-info"><strong>Description:</strong> {{ hero.get('description', 'No description available')[:150] }}{% if hero.get('description', '')|length > 150 %}...{% endif %}</div>
+                    <div class="hero-info"><strong>Abilities:</strong> {{ hero.get('abilities', [])|join(', ') if hero.get('abilities') else 'Unknown' }}</div>
+                    <div class="hero-info"><strong>Catchphrase:</strong> "{{ hero.get('catchphrase', 'Ready to save the day!') }}"</div>
+                    
+                    <div class="checkbox-container">
+                        <input type="checkbox" name="selected_heroes" value="{{ loop.index0 }}" id="hero_{{ loop.index0 }}">
+                        <label for="hero_{{ loop.index0 }}">Include in Adventure!</label>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="conflict-section">
+                <h2>🎭 What Challenge Should Your Heroes Face?</h2>
+                <textarea name="conflict" rows="4" placeholder="Optional: Describe a problem or challenge for your heroes to solve together..."></textarea>
+                
+                <div class="examples-small">
+                    <strong>Examples:</strong> "The school's computers have been hacked!" • "Someone stole all the ice cream in town!" • "A grumpy villain is making everyone feel sad" • Leave blank for a surprise challenge!
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn" id="submitBtn" disabled>
+                🎬 Create Our Adventure Script!
+            </button>
+        </form>
+        
+        <!-- Script Generation Loading Overlay -->
+        <div id="scriptLoadingOverlay" class="loading-overlay">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <h2>🎬 Creating Your Epic Adventure!</h2>
+                <p>Crafting the perfect script for your selected heroes...</p>
+                <div class="loading-steps">
+                    <div class="step" id="scriptStep1">📝 Analyzing hero team dynamics...</div>
+                    <div class="step" id="scriptStep2">🎭 Designing dramatic scenes...</div>
+                    <div class="step" id="scriptStep3">💬 Writing witty dialogue...</div>
+                    <div class="step" id="scriptStep4">✨ Adding finishing touches...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const checkboxes = document.querySelectorAll('input[name="selected_heroes"]');
+        const cards = document.querySelectorAll('.hero-card');
+        const counter = document.getElementById('counter');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        function updateSelection() {
+            const checkedBoxes = document.querySelectorAll('input[name="selected_heroes"]:checked');
+            const count = checkedBoxes.length;
+            
+            // Update counter
+            counter.textContent = `Select the heroes you want in your adventure! (${count} selected)`;
+            
+            // Update card appearance
+            cards.forEach((card, index) => {
+                if (checkboxes[index].checked) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+            
+            // Enable/disable submit button
+            submitBtn.disabled = count === 0;
+            if (count === 0) {
+                submitBtn.textContent = "🎬 Select Heroes First!";
+            } else {
+                submitBtn.textContent = `🎬 Create Adventure with ${count} Hero${count > 1 ? 's' : ''}!`;
+            }
+        }
+        
+        // Add event listeners
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateSelection);
+        });
+        
+        // Make cards clickable
+        cards.forEach((card, index) => {
+            card.addEventListener('click', (e) => {
+                if (e.target.type !== 'checkbox' && e.target.tagName !== 'LABEL' && !e.target.classList.contains('trading-card-img')) {
+                    checkboxes[index].checked = !checkboxes[index].checked;
+                    updateSelection();
+                }
+            });
+        });
+        
+        // Script generation loading screen
+        document.getElementById('heroForm').addEventListener('submit', function() {
+            const selectedCount = document.querySelectorAll('input[name="selected_heroes"]:checked').length;
+            if (selectedCount > 0) {
+                const overlay = document.getElementById('scriptLoadingOverlay');
+                overlay.style.display = 'flex';
+                
+                // Update title with selected hero count
+                const loadingTitle = overlay.querySelector('h2');
+                loadingTitle.textContent = `🎬 Creating Adventure for ${selectedCount} Hero${selectedCount > 1 ? 's' : ''}!`;
+                
+                // Animate through the script creation steps
+                const scriptSteps = [
+                    { id: 'scriptStep1', text: '📝 Analyzing hero team dynamics...', duration: 2000 },
+                    { id: 'scriptStep2', text: '🎭 Designing dramatic scenes...', duration: 3000 },
+                    { id: 'scriptStep3', text: '💬 Writing witty dialogue...', duration: 4000 },
+                    { id: 'scriptStep4', text: '✨ Adding finishing touches...', duration: 2000 }
+                ];
+                
+                let currentScriptStep = 0;
+                
+                function activateScriptStep(stepIndex) {
+                    // Deactivate previous step
+                    if (stepIndex > 0 && scriptSteps[stepIndex - 1]) {
+                        document.getElementById(scriptSteps[stepIndex - 1].id).classList.remove('active');
+                    }
+                    
+                    // Activate current step
+                    if (stepIndex < scriptSteps.length) {
+                        const step = scriptSteps[stepIndex];
+                        const stepElement = document.getElementById(step.id);
+                        stepElement.textContent = step.text;
+                        stepElement.classList.add('active');
+                    }
+                }
+                
+                // Start script step progression
+                const scriptInterval = setInterval(() => {
+                    activateScriptStep(currentScriptStep);
+                    currentScriptStep++;
+                    if (currentScriptStep >= scriptSteps.length) {
+                        clearInterval(scriptInterval);
+                    }
+                }, 2500);
+                
+                // Start immediately
+                activateScriptStep(0);
+            }
+        });
+        
+        // Initial update
+        updateSelection();
+    </script>
+</body>
+</html> 

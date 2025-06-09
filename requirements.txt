@@ -1,0 +1,8 @@
+openai
+jinja2
+python-dotenv
+Flask
+Pillow
+requests
+numpy
+matplotlib

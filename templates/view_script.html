@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ script_content.get('TITLE', 'View Script') }}</title>
+    <style>
+        body { 
+            font-family: 'Comic Sans MS', cursive, sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            min-height: 100vh;
+        }
+        .main-layout {
+            display: grid;
+            grid-template-columns: 200px 1fr 200px;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .hero-sidebar {
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+        .hero-sidebar h3 {
+            color: #ffd700;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .hero-card-mini {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s;
+        }
+        .hero-card-mini:hover {
+            transform: scale(1.05);
+        }
+        .hero-card-mini img {
+            width: 80px;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .hero-card-mini .hero-name {
+            font-size: 0.8em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .script-container { 
+            background: rgba(255,255,255,0.95);
+            color: #333;
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .script-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .script-container::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+        }
+        .script-container::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+        h1, h2 { color: #2c3e50; }
+        h1 { text-align: center; margin-bottom: 30px; }
+        nav { margin-bottom: 20px; text-align: center; }
+        nav a { 
+            margin: 0 15px; 
+            text-decoration: none; 
+            color: #667eea; 
+            font-weight: bold; 
+            font-size: 1.1em;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(102,126,234,0.1);
+            transition: all 0.3s;
+        }
+        nav a:hover { 
+            background: rgba(102,126,234,0.2);
+            transform: scale(1.05);
+        }
+        .script-section { 
+            margin-bottom: 20px; 
+            padding: 20px; 
+            background: rgba(102,126,234,0.1); 
+            border-left: 5px solid #667eea; 
+            border-radius: 10px; 
+        }
+        .script-section h2 { margin-top: 0; color: #667eea; }
+        .script-body-container { 
+            font-family: 'Comic Sans MS', cursive, sans-serif; 
+            background: rgba(255,255,255,0.8); 
+            padding: 20px; 
+            border-radius: 10px; 
+            border: 2px solid #667eea; 
+            line-height: 1.8; 
+            font-size: 1.1em;
+        }
+        .script-line { margin-bottom: 0.8em; white-space: pre-wrap; }
+        .dialogue-line { text-align: left; margin-left: 0; padding-left: 0; }
+        .character-speaker { 
+            font-weight: bold; 
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        .direction-line { 
+            color: #888; 
+            font-style: italic;
+            background: rgba(102,126,234,0.1);
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin: 5px 0;
+        }
+        .character-list li { margin-bottom: 8px; }
+        .back-link { 
+            display: block; 
+            margin-bottom: 20px; 
+            text-align: center; 
+        }
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .hero-sidebar {
+                position: static;
+                display: flex;
+                gap: 10px;
+                overflow-x: auto;
+                padding: 10px 0;
+            }
+            .hero-card-mini {
+                min-width: 120px;
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-layout">
+        <!-- Left Hero Sidebar -->
+        <div class="hero-sidebar">
+            <h3>🦸‍♀️ Cast</h3>
+            {% set session_heroes = session.get('generated_heroes', []) %}
+            {% if session_heroes %}
+                {% for hero in session_heroes[:3] %}
+                <div class="hero-card-mini" title="{{ hero.description }}">
+                    {% if hero.trading_card_image %}
+                        <img src="{{ url_for('static', filename=hero.trading_card_image) }}" alt="{{ hero.hero_name }}">
+                    {% endif %}
+                    <div class="hero-name">{{ hero.hero_name }}</div>
+                </div>
+                {% endfor %}
+            {% elif hero_card_images %}
+                {% for image_path in hero_card_images[:3] %}
+                    {% if image_path %}
+                    <div class="hero-card-mini">
+                        <img src="{{ url_for('static', filename=image_path) }}" alt="Hero">
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        </div>
+        
+        <!-- Main Script Content -->
+        <div class="script-container">
+            <nav>
+                <a href="{{ url_for('home') }}">🏠 Home</a>
+                <a href="{{ url_for('list_profiles') }}">🦸‍♂️ Heroes</a>
+                <a href="{{ url_for('create_conflict') }}">✨ New Adventure</a>
+            </nav>
+
+        {% if script_content %}
+            <h1>{{ script_content.get('TITLE', '[No Title Found]') }}</h1>
+
+            {# Display Characters and their Descriptions #}
+            <div class="script-section">
+                <h2>Characters</h2>
+                {% if script_content.get('CHARACTERS_RAW') %}
+                    <ul class="character-list">
+                        {% for char_line in script_content.get('CHARACTERS_RAW', []) %}
+                            <li>{{ char_line }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No character information found.</p>
+                {% endif %}
+            </div>
+      
+
+            {% if script_content.get('ROLE_ASSIGNMENTS_LINES') %}
+            <div class="script-section">
+                <h2>Role Assignments</h2> {# Changed title #}
+                <ul class="character-list">
+                    {% for assignment_line in script_content.get('ROLE_ASSIGNMENTS_LINES', []) %}
+                        <li>{{ assignment_line }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% else %}
+            {# Optionally, indicate if no role assignments were found #}
+            {# 
+            <div class="script-section">
+                <h2>Role Assignments</h2>
+                <p>No role assignments found in the script.</p>
+            </div>
+            #}
+            {% endif %}
+
+            <div class="script-section">
+                <h2>Setting</h2>
+                <p>{{ script_content.get('SETTING', '[No Setting Found]') }}</p>
+            </div>
+
+            <div class="script-section">
+                <h2>Script</h2>
+                <div class="script-body-container">
+                    {% for line_obj in script_content.get('BODY_STRUCTURED', []) %}
+                        <div class="script-line {% if line_obj.type == 'dialogue' %}dialogue-line{% elif line_obj.type == 'direction' %}direction-line{% else %}direction-line{% endif %}">
+                            {% if line_obj.type == 'dialogue' %}
+                                <span class="character-speaker">
+                                    {{ line_obj.character.strip() }}
+                                    {% if line_obj.student %}
+                                        ({{ line_obj.student.strip() }})
+                                    {% endif %}
+                                </span>: {{ line_obj.text }}
+                            {% elif line_obj.type == 'direction' %}
+                                {{ line_obj.text }}
+                            {% else %}
+                                {{ line_obj.text }} {# Default rendering for unknown types #}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        {% else %}
+            <h1>Script Not Found</h1>
+            <p>The requested script could not be loaded. It might have been moved or deleted.</p>
+        {% endif %}
+            <div class="back-link"><a href="{{ url_for('create_conflict') }}">&laquo; Create Another Adventure</a></div>
+        </div>
+        
+        <!-- Right Hero Sidebar -->
+        <div class="hero-sidebar">
+            <h3>🦸‍♂️ Heroes</h3>
+            {% set session_heroes = session.get('generated_heroes', []) %}
+            {% if session_heroes %}
+                {% for hero in session_heroes[3:6] %}
+                <div class="hero-card-mini" title="{{ hero.description }}">
+                    {% if hero.trading_card_image %}
+                        <img src="{{ url_for('static', filename=hero.trading_card_image) }}" alt="{{ hero.hero_name }}">
+                    {% endif %}
+                    <div class="hero-name">{{ hero.hero_name }}</div>
+                </div>
+                {% endfor %}
+            {% elif hero_card_images %}
+                {% for image_path in hero_card_images[3:6] %}
+                    {% if image_path %}
+                    <div class="hero-card-mini">
+                        <img src="{{ url_for('static', filename=image_path) }}" alt="Hero">
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    {# REMOVED JavaScript for role assignment #}
+    {# 
+    <script>
+        // Helper function for JavaScript normalization to match Jinja's simpler replace chain
+        function normalizeKeyForJS(str) {
+            return str.toLowerCase()
+                      .replace(/ /g, '-')
+                      .replace(/\(/g, '')
+                      .replace(/\)/g, '')
+                      .replace(/\./g, ''); // Remove periods
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const applyButton = document.getElementById('applyRolesButton');
+            const roleInputs = document.querySelectorAll('.role-assignment input[data-character-key]');
+            
+            // Log initial speaker spans for debugging key generation
+            const allSpeakerSpans = document.querySelectorAll('.script-body-container .character-speaker[data-character-name-key]');
+            allSpeakerSpans.forEach(span => {
+                console.log(`Initial Speaker span - Original: ${span.dataset.originalSpeaker}, Jinja Key for span: ${span.dataset.characterNameKey}`);
+            });
+            roleInputs.forEach(input => {
+                 console.log(`Initial Input field for: ${input.dataset.characterName}, Jinja Key for input: ${input.dataset.characterKey}`);
+            });
+
+            if (applyButton) {
+                applyButton.addEventListener('click', function() {
+                    console.log('Apply Roles button clicked.');
+                    roleInputs.forEach(input => {
+                        const characterKey = input.dataset.characterKey; // This is the key from the input field
+                        const assignedPerson = input.value.trim();
+                        console.log(`Processing input for char key: ${characterKey}, assigned: ${assignedPerson}`);
+                        updateDialogueSpeakers(characterKey, assignedPerson);
+                    });
+                });
+            }
+
+            function updateDialogueSpeakers(characterKeyToMatch, assignedPerson) {
+                // This key (characterKeyToMatch) comes from the input field's data-character-key
+                console.log(`Updating speakers for input key: ${characterKeyToMatch}`);
+                // Find spans whose data-character-name-key matches this input key
+                const dialogueSpeakerSpans = document.querySelectorAll(`.script-body-container .character-speaker[data-character-name-key="${characterKeyToMatch}"]`);
+                console.log(`Found ${dialogueSpeakerSpans.length} speaker spans matching key: ${characterKeyToMatch}`);
+                
+                dialogueSpeakerSpans.forEach(span => {
+                    const originalSpeakerName = span.dataset.originalSpeaker;
+                    let speakerText = originalSpeakerName;
+                    if (assignedPerson) {
+                        speakerText += ` (${assignedPerson})`;
+                    }
+                    span.textContent = speakerText;
+                    console.log(`Updated span for ${originalSpeakerName} (key: ${characterKeyToMatch}) to: ${speakerText}`);
+                });
+            }
+        });
+    </script>
+    #}
+</body>
+</html> 

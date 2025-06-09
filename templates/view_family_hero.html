@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ hero.get('hero_name', 'Family Hero') }}</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .back-link {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            transition: transform 0.2s;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+            transform: translateX(-5px);
+        }
+        .hero-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .hero-title {
+            font-size: 3em;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+        .family-badge {
+            background: rgba(255,215,0,0.3);
+            color: #ffd700;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1em;
+            display: inline-block;
+            margin-bottom: 20px;
+            border: 2px solid #ffd700;
+        }
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 40px;
+            align-items: start;
+        }
+        .hero-image {
+            text-align: center;
+        }
+        .trading-card {
+            max-width: 300px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: transform 0.3s;
+        }
+        .trading-card:hover {
+            transform: scale(1.05);
+        }
+        .hero-details {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        .detail-section {
+            margin-bottom: 20px;
+        }
+        .detail-label {
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        .detail-value {
+            font-size: 1em;
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+        .abilities-list {
+            list-style: none;
+            padding: 0;
+        }
+        .abilities-list li {
+            background: rgba(255,255,255,0.1);
+            margin: 8px 0;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border-left: 4px solid #ffd700;
+        }
+        .catchphrase {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.3em;
+            font-style: italic;
+            margin-top: 30px;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+        }
+        .action-buttons {
+            text-align: center;
+            margin-top: 40px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 1.1em;
+            margin: 0 10px;
+            display: inline-block;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        @media (max-width: 768px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .hero-title {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('list_profiles') }}" class="back-link">← Back to Hero Gallery</a>
+        
+        <div class="hero-header">
+            <h1 class="hero-title">{{ hero.get('hero_name', 'Unknown Hero') }}</h1>
+            <div class="family-badge">👨‍👩‍👧‍👦 Family Hero</div>
+        </div>
+        
+        <div class="hero-content">
+            <div class="hero-image">
+                {% if hero.get('trading_card_image') %}
+                    <img src="{{ url_for('static', filename=hero.get('trading_card_image')) }}" 
+                         alt="{{ hero.get('hero_name', 'Hero') }} Trading Card" 
+                         class="trading-card">
+                {% else %}
+                    <div style="width: 300px; height: 400px; background: rgba(255,255,255,0.2); border-radius: 15px; display: flex; align-items: center; justify-content: center; color: #ccc;">
+                        No Trading Card Available
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="hero-details">
+                {% if hero.get('real_name') %}
+                <div class="detail-section">
+                    <div class="detail-label">🎭 Real Identity</div>
+                    <div class="detail-value">{{ hero.get('real_name') }}</div>
+                </div>
+                {% endif %}
+                
+                {% if hero.get('age') %}
+                <div class="detail-section">
+                    <div class="detail-label">📅 Age</div>
+                    <div class="detail-value">{{ hero.get('age') }} years old</div>
+                </div>
+                {% endif %}
+                
+                {% if hero.get('description') %}
+                <div class="detail-section">
+                    <div class="detail-label">📖 Origin Story</div>
+                    <div class="detail-value">{{ hero.get('description') }}</div>
+                </div>
+                {% endif %}
+                
+                {% if hero.get('abilities') %}
+                <div class="detail-section">
+                    <div class="detail-label">⚡ Superpowers</div>
+                    {% if hero.get('abilities') is string %}
+                        <div class="detail-value">{{ hero.get('abilities') }}</div>
+                    {% else %}
+                        <ul class="abilities-list">
+                        {% for ability in hero.get('abilities', []) %}
+                            <li>{{ ability }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if hero.get('catchphrase') %}
+        <div class="catchphrase">
+            "{{ hero.get('catchphrase') }}"
+        </div>
+        {% endif %}
+        
+        <div class="action-buttons">
+            <a href="{{ url_for('select_heroes') }}" class="btn">🎬 Create Adventure with This Hero</a>
+            <a href="{{ url_for('list_profiles') }}" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">👀 View All Heroes</a>
+        </div>
+    </div>
+</body>
+</html> 

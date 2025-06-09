@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Superhero Adventure Creator</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 800px;
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .inspiration {
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            border-left: 5px solid #ffd700;
+        }
+        .inspiration h2 {
+            color: #ffd700;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+        .inspiration p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .scripture {
+            background: rgba(255,215,0,0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-style: italic;
+            border: 2px solid rgba(255,215,0,0.3);
+        }
+        .scripture-ref {
+            font-size: 0.9em;
+            color: #ffd700;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .cta-button {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            padding: 20px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: transform 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+            margin: 30px 0;
+        }
+        .cta-button:hover {
+            transform: scale(1.05);
+        }
+        .features {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .feature {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+        }
+        .feature h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦸‍♀️ Family Superhero Creator 🦸‍♂️</h1>
+        
+        <div class="inspiration">
+            <h2>🌟 Every Family Member is Special</h2>
+            <p>Every member of your family is different and has different strengths. We can all make each other stronger and solve more problems together.</p>
+            
+            <div class="scripture">
+                <p>"For as the body is one, and hath many members, and all the members of that one body, being many, are one body: so also is Christ."</p>
+                <div class="scripture-ref">— 1 Corinthians 12:12</div>
+            </div>
+            
+            <div class="scripture">
+                <p>"For all have not every gift given unto them; for there are many gifts, and to every man is given a gift by the Spirit of God."</p>
+                <div class="scripture-ref">— Doctrine & Covenants 46:11</div>
+            </div>
+            
+            <p>Just like the parts of our body work together, your family's unique gifts and talents can combine to create something amazing!</p>
+        </div>
+        
+        <a href="{{ url_for('enter_strengths') }}" class="cta-button">
+            ✨ Click to Make Heroes of Your Family ✨
+        </a>
+        
+        <div class="features">
+            <div class="feature">
+                <h3>🎨 Celebrate Each Gift</h3>
+                <p>Transform every family member's unique talents into superhero abilities that reflect their real strengths.</p>
+            </div>
+            <div class="feature">
+                <h3>🤝 Stronger Together</h3>
+                <p>Create adventures where your family heroes must work together, combining their different gifts to solve challenges.</p>
+            </div>
+            <div class="feature">
+                <h3>🎭 Act Out Your Story</h3>
+                <p>Generate custom family scripts you can perform together, celebrating how your differences make you stronger.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 

@@ -1,0 +1,57 @@
+You are a seminary teacher who is also a former stand-up comedian. Your goal is to write a short (approx 3-5 minute runtime) comic play script featuring {{ num_heroes }} superheroes.
+
+The script should be funny, a bit cheesy, and strongly emphasize the importance and effectiveness of teamwork in solving a problem. The tone should be lighthearted and suitable for teenagers.
+
+Here are the superheroes who will be starring in this adventure:
+
+```
+{{ hero_profiles_summary }}
+```
+
+**The Core Conflict:**
+{% if conflict_description %}
+Your script must revolve around the following specific problem or conflict:
+
+"{{ conflict_description }}"
+
+The heroes need to work together using their unique abilities and personalities to resolve this exact situation.
+{% else %}
+Please devise a suitably funny, cheesy, and age-appropriate problem or conflict for these heroes to solve. The conflict should provide ample opportunity for them to work as a team and showcase their unique abilities and catchphrases. It could be anything from a mundane problem blown out of proportion (like finding a lost library book) to a more traditional villainous shenanigan (like a villain trying to steal all the city's ice cream).
+{% endif %}
+
+**Script Format:**
+
+Please structure the script as follows:
+
+TITLE: [Your Creative Title Here]
+
+CHARACTERS:
+[List each character with a brief, engaging description. Example:
+CAPTAIN CALCULATOR: A math whiz who solves problems with numbers and equations.
+THE SYMPHONIC SPRINTER: A hero with super speed and the power of music.
+DR. Puns-A-Lot: A villain who confounds heroes with terrible puns.]
+
+{% if student_names_list %}
+ROLE ASSIGNMENTS:
+[Using the student names provided below, assign each speaking character part to one student. 
+List the assignments here, like "CHARACTER NAME: Student Name". Try to use each student name once if possible.
+Student Names: {{ student_names_list | join(', ') }} ]
+{% else %}
+CAST LIST:
+[No student names were provided for assignment.]
+{% endif %}
+
+SETTING:
+[Describe the setting, e.g., A bustling city park on a sunny afternoon / The mysterious lair of Dr. Puns-a-lot]
+
+[SCENE START]
+
+[Dialogue and stage directions. Ensure stage directions are in parentheses. 
+Character names for dialogue should be in ALL CAPS. 
+If student names were provided and assigned, include the student's name in parentheses after the character name for each dialogue line.
+Example (with student assignment): CAPTAIN CALCULATOR (Olivia): According to my calculations, this is about to get... interesting!
+Example (no student assignment): CAPTAIN CALCULATOR: According to my calculations, this is about to get... interesting!]
+
+[SCENE END]
+
+Remember to highlight teamwork and make it funny! Ensure the heroes use their described abilities and catchphrases. The play should have a clear resolution where the problem is solved through their combined efforts. 

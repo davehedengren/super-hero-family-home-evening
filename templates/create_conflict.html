@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Your Adventure Challenge</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+            min-height: 100vh;
+        }
+        .main-container {
+            display: grid;
+            grid-template-columns: 200px 1fr 200px;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+        .hero-sidebar {
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+        .hero-sidebar h3 {
+            text-align: center;
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .hero-mini-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .hero-mini-card:hover {
+            transform: scale(1.08);
+            border: 2px solid #ffd700;
+            box-shadow: 0 8px 25px rgba(255,215,0,0.3);
+        }
+        .hero-mini-image {
+            width: 120px;
+            height: auto;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .hero-mini-name {
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        .center-content {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .conflict-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+            color: #ffd700;
+        }
+        .form-group textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-size: 1em;
+            resize: vertical;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            box-sizing: border-box;
+        }
+        .suggestions {
+            background: rgba(255,215,0,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 2px solid rgba(255,215,0,0.3);
+        }
+        .suggestions h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+        .suggestion-btn {
+            background: rgba(255,215,0,0.2);
+            border: 1px solid rgba(255,215,0,0.5);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 5px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+        .suggestion-btn:hover {
+            background: rgba(255,215,0,0.4);
+            transform: scale(1.05);
+        }
+        .submit-section {
+            margin-top: 40px;
+        }
+        .create-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            padding: 20px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: transform 0.3s;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+        }
+        .create-btn:hover {
+            transform: scale(1.05);
+        }
+        .hero-count {
+            background: rgba(255,215,0,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255,215,0,0.3);
+        }
+        .hero-count strong {
+            color: #ffd700;
+        }
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .hero-sidebar {
+                position: static;
+                display: flex;
+                gap: 10px;
+                overflow-x: auto;
+                padding: 10px 0;
+            }
+            .hero-mini-card {
+                min-width: 120px;
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Left Hero Sidebar -->
+        <div class="hero-sidebar">
+            <h3>🦸‍♀️ Your Heroes</h3>
+            {% for hero in heroes[:3] %}
+            <div class="hero-mini-card" title="{{ hero.description }}" onclick="showHeroDetails({{ loop.index0 }})">
+                {% if hero.trading_card_image %}
+                    <img src="{{ url_for('static', filename=hero.trading_card_image) }}" 
+                         alt="{{ hero.hero_name }}" class="hero-mini-image">
+                {% else %}
+                    <div style="width: 120px; height: 150px; background: #ccc; border-radius: 12px; margin-bottom: 12px;"></div>
+                {% endif %}
+                <div class="hero-mini-name">{{ hero.hero_name }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Center Content -->
+        <div class="center-content">
+            <h1>🎭 Create Your Adventure Challenge</h1>
+            
+            <div class="hero-count">
+                <strong>{{ heroes|length }} Heroes Ready for Action!</strong><br>
+                Now it's time to create the challenge they'll face together.
+            </div>
+            
+            <form action="{{ url_for('create_script') }}" method="post" class="conflict-form">
+                <!-- Hidden field to select all heroes by default -->
+                {% for hero in heroes %}
+                <input type="hidden" name="selected_heroes" value="{{ loop.index0 }}">
+                {% endfor %}
+                
+                <div class="suggestions">
+                    <h3>💡 Challenge Ideas</h3>
+                    <p>Click any idea to use it, or create your own unique challenge:</p>
+                    <button type="button" class="suggestion-btn" onclick="setConflict('A mysterious villain has stolen all the joy from the town, and people have forgotten how to smile.')">Stolen Joy</button>
+                    <button type="button" class="suggestion-btn" onclick="setConflict('The town\'s library books have come to life and are causing chaos everywhere!')">Living Books</button>
+                    <button type="button" class="suggestion-btn" onclick="setConflict('An evil scientist has created a machine that makes everyone argue with each other.')">Argument Machine</button>
+                    <button type="button" class="suggestion-btn" onclick="setConflict('All the playground equipment has been turned into vegetables by a grumpy wizard.')">Veggie Playground</button>
+                    <button type="button" class="suggestion-btn" onclick="setConflict('The town\'s pets have suddenly become super intelligent and are demanding better treatment.')">Smart Pets Revolt</button>
+                    <button type="button" class="suggestion-btn" onclick="setConflict('A weather machine is stuck, making it rain different colored paint all over the city.')">Paint Rain Storm</button>
+                </div>
+                
+                <div class="form-group">
+                    <label for="conflict">🎯 What Challenge Will Your Heroes Face?</label>
+                    <textarea name="conflict" id="conflict" 
+                              placeholder="Describe the problem, villain, or challenge your family heroes need to solve together. Be creative! What threatens your town? What mystery needs solving? What adventure awaits?"></textarea>
+                </div>
+                
+                <div class="submit-section">
+                    <button type="submit" class="create-btn">
+                        📜 Generate Your Family Adventure!
+                    </button>
+                    <p style="margin-top: 15px; opacity: 0.8; font-size: 0.9em;">
+                        This will create a 3-5 minute script your family can act out together!
+                    </p>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Right Hero Sidebar -->
+        <div class="hero-sidebar">
+            <h3>🦸‍♂️ Ready to Save the Day</h3>
+            {% for hero in heroes[3:6] %}
+            <div class="hero-mini-card" title="{{ hero.description }}" onclick="showHeroDetails({{ loop.index0 + 3 }})">
+                {% if hero.trading_card_image %}
+                    <img src="{{ url_for('static', filename=hero.trading_card_image) }}" 
+                         alt="{{ hero.hero_name }}" class="hero-mini-image">
+                {% else %}
+                    <div style="width: 120px; height: 150px; background: #ccc; border-radius: 12px; margin-bottom: 12px;"></div>
+                {% endif %}
+                <div class="hero-mini-name">{{ hero.hero_name }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <script>
+        function setConflict(conflictText) {
+            document.getElementById('conflict').value = conflictText;
+            // Add a little animation
+            const textarea = document.getElementById('conflict');
+            textarea.style.background = 'rgba(255,215,0,0.2)';
+            setTimeout(() => {
+                textarea.style.background = 'rgba(255,255,255,0.9)';
+            }, 500);
+        }
+        
+        // Hero detail function
+        function showHeroDetails(heroIndex) {
+            window.open('/family-hero/' + heroIndex, '_blank', 'width=600,height=800');
+        }
+        
+        // Auto-resize textarea
+        const textarea = document.getElementById('conflict');
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.max(120, this.scrollHeight) + 'px';
+        });
+    </script>
+</body>
+</html> 
