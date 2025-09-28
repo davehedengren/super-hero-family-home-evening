@@ -20,7 +20,7 @@ if not OPENAI_API_KEY:
     raise ValueError("OPENAI_API_KEY environment variable not set. Please set it before running the script.")
 
 client = OpenAI(api_key=OPENAI_API_KEY)
-MODEL_NAME = "gpt-4.5-preview-2025-02-27" 
+MODEL_NAME = "gpt-5"  # Note: GPT-5 is not yet available from OpenAI 
 PROMPT_TEMPLATE_FILE = "prompt_comic_generation.jinja2"
 HERO_PROFILES_DIR = "hero_profiles"
 COMIC_SCRIPTS_DIR = "comic_scripts"

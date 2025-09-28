@@ -7,7 +7,7 @@ import threading
 import concurrent.futures
 from openai import OpenAI # Updated import
 import jinja2
-from process_gifts import load_and_concatenate_gifts # Assuming process_gifts.py is in the same directory
+# from process_gifts import load_and_concatenate_gifts # Not needed for family member generation
 from generate_trading_card import create_trading_card_image # Import the new function
 
 # --- Configuration ---
@@ -16,7 +16,7 @@ if not OPENAI_API_KEY:
     raise ValueError("OPENAI_API_KEY environment variable not set.")
 
 client = OpenAI(api_key=OPENAI_API_KEY) # Updated client initialization
-MODEL_NAME = "gpt-4.5-preview-2025-02-27" 
+MODEL_NAME = "gpt-5"  # Note: GPT-5 is not yet available from OpenAI 
 PROMPT_TEMPLATE_FILE = "prompt_hero_generation.jinja2"
 GIFTS_CSV_FILE = "Gifts (Responses) - Form Responses 1.csv"
 HERO_PROFILES_DIR = "hero_profiles"
@@ -383,13 +383,15 @@ def generate_profiles_from_text(family_strengths_text, num_heroes_to_generate):
     return hero_profiles_data_list
 
 
+def load_and_concatenate_gifts(csv_file):
+    """Placeholder function for CSV loading - not used in family member generation"""
+    return None
+
 def generate_profiles(num_heroes_to_generate):
     """Generates superhero profiles using OpenAI LLM and saves them to files."""
-    print(f"Loading gift descriptions from {GIFTS_CSV_FILE}...")
-    gift_descriptions = load_and_concatenate_gifts(GIFTS_CSV_FILE)
-    if not gift_descriptions:
-        print("No gift descriptions found. Exiting.")
-        return
+    print(f"Note: This function is deprecated. Use generate_profiles_from_family_members() instead.")
+    print("For CSV-based generation, you would need to implement load_and_concatenate_gifts().")
+    return
 
     print(f"Loading prompt template from {PROMPT_TEMPLATE_FILE}...")
     try:
