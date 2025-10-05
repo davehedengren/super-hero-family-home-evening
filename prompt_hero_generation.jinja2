@@ -30,8 +30,9 @@ Please generate profiles for **{{ num_heroes }}** distinct superheroes, one for 
 3. `age`: Their real age (use exactly as provided)  
 4. `gender`: Their real gender (use exactly as provided)
 5. `description`: A rich description (2-3 sentences) incorporating their real characteristics, appearance, and how their talents manifest as superhero traits
-6. `abilities`: A list of 3-4 specific abilities derived from their real skills and talents
-7. `catchphrase`: A fun, memorable catchphrase that reflects their personality
+6. `origin_story`: A clear 3-4 sentence origin story explaining the specific moment or event when their real-world skills/characteristics transformed into superpowers. Be specific about the transformation process (e.g., "When Olin was struggling with a difficult Magic the Gathering tournament, his mathematical mind and strategic thinking suddenly crystallized into the ability to calculate probabilities and make them reality. His self-doubt became a superpower of careful planning, while his poetry skills let him craft reality-altering verses.")
+7. `abilities`: A list of 3-4 specific abilities derived from their real skills and talents, with each ability clearly connected to their actual characteristics
+8. `catchphrase`: A fun, memorable catchphrase that reflects their personality and real traits
 
 Format your response as a single JSON list, where each element represents one superhero. Ensure the real names, ages, and genders exactly match the family member information provided.
 
@@ -43,13 +44,14 @@ Example format:
   "age": 12,
   "gender": "female",
   "description": "A brilliant young mathematician with brown hair and green eyes who discovered she could make equations come to life. Her favorite blue and silver colors now adorn her high-tech costume as she uses the power of numbers to solve any problem.",
+  "origin_story": "During a challenging math competition, Sarah's love for numbers and problem-solving reached a critical moment when she was stuck on an impossible equation. Suddenly, her mathematical intuition exploded into reality-bending power - she could see probability streams, make calculations manifest as protective shields, and her analytical mind became a superpower for predicting outcomes. Her natural precision with numbers transformed into the ability to reshape reality through mathematical formulas.",
   "abilities": [
-    "Lightning-fast calculations",
-    "Mathematical prediction of outcomes", 
-    "Number-based force fields",
-    "Geometric precision attacks"
+    "Lightning-fast calculations that predict enemy moves",
+    "Mathematical probability manipulation", 
+    "Number-based force fields and geometric shields",
+    "Equation-powered precision attacks"
   ],
-  "catchphrase": "Time to crunch some numbers!"
+  "catchphrase": "Time to crunch some numbers and save the day!"
 }
 ```
 

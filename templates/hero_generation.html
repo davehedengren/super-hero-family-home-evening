@@ -395,10 +395,16 @@
                     } else if (data.status === 'error') {
                         const progressSection = document.getElementById('progress-section');
                         if (progressSection) {
+                            // Show detailed error information
+                            const errorDetails = JSON.stringify(data, null, 2);
                             progressSection.innerHTML = `
                                 <h3>❌ Generation Failed</h3>
-                                <p>Error: ${data.error || 'Unknown error occurred'}</p>
-                                <p><a href="/enter-strengths" style="color: #ffd700;">Try Again</a></p>
+                                <p style="font-size: 1.1em; margin: 15px 0;"><strong>Error:</strong> ${data.error || 'Unknown error occurred'}</p>
+                                <details style="text-align: left; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin: 15px 0;">
+                                    <summary style="cursor: pointer; font-weight: bold; margin-bottom: 10px;">🔍 Show Debug Details</summary>
+                                    <pre style="overflow-x: auto; font-size: 0.8em; white-space: pre-wrap;">${errorDetails}</pre>
+                                </details>
+                                <p><a href="/enter-strengths" style="color: #ffd700; font-size: 1.2em; text-decoration: underline;">Try Again</a></p>
                             `;
                         }
                     }

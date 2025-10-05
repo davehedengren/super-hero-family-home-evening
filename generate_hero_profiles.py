@@ -75,6 +75,7 @@ def generate_profiles_from_family_members(family_members, api_key):
                 {"role": "user", "content": rendered_prompt}
             ],
             response_format={"type": "json_object"}
+            # Note: GPT-5 only supports temperature=1.0 (default), so we don't specify it
         )
         
         if response.choices and response.choices[0].message and response.choices[0].message.content:
@@ -177,6 +178,7 @@ def generate_single_hero(family_member, api_key, progress_callback=None):
                 {"role": "user", "content": rendered_prompt}
             ],
             response_format={"type": "json_object"}
+            # Note: GPT-5 only supports temperature=1.0 (default), so we don't specify it
         )
         
         if not (response.choices and response.choices[0].message and response.choices[0].message.content):

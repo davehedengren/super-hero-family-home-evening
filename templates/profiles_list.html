@@ -218,7 +218,7 @@
             </div>
                          <div class="profiles-grid family-heroes-grid" id="family-heroes-grid">
                 {% for profile_item in family_heroes %}
-                    <a href="{{ url_for('view_family_hero', hero_index=loop.index0) }}" 
+                    <a href="{{ url_for('view_family_hero', hero_index=profile_item.hero_index if profile_item.hero_index is defined else loop.index0) }}" 
                        class="profile-card family-hero"
                        title="Explore {{ profile_item.hero_name }}">
                         {% if profile_item.trading_card_image %}
@@ -279,11 +279,10 @@
             
             {% if not generation_in_progress %}
             <div class="profiles-grid all-heroes-grid">
-                {% set family_hero_count = 0 %}
                 {% for profile_item in profiles %}
                     {% if profile_item.is_family_hero %}
                         {# Family heroes now have clickable detail pages #}
-                        <a href="{{ url_for('view_family_hero', hero_index=family_hero_count) }}" 
+                        <a href="{{ url_for('view_family_hero', hero_index=profile_item.hero_index if profile_item.hero_index is defined else loop.index0) }}" 
                            class="profile-card family-hero"
                            title="Explore {{ profile_item.hero_name }}">
                             {% if profile_item.trading_card_image %}
@@ -314,7 +313,6 @@
                                 <div class="explore-hint">👁️ Click to explore this hero!</div>
                             </div>
                         </a>
-                        {% set family_hero_count = family_hero_count + 1 %}
                     {% else %}
                         {# Static heroes have individual view pages #}
                         <a href="{{ url_for('view_profile', filename=profile_item.filename) }}" class="profile-card">

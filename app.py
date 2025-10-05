@@ -238,7 +238,11 @@ def enter_strengths():
 def generate_heroes_background(family_members, api_key, session_id):
     """Background function to generate heroes with progress tracking"""
     try:
-        print(f"Starting background generation for session {session_id}")
+        print(f"[DEBUG] Starting background generation for session {session_id}")
+        print(f"[DEBUG] Number of family members: {len(family_members)}")
+        print(f"[DEBUG] Family member names: {[m.get('name') for m in family_members]}")
+        print(f"[DEBUG] API key present: {bool(api_key)}, length: {len(api_key) if api_key else 0}")
+        
         # Initialize progress tracking
         generation_progress[session_id] = {
             'status': 'generating',
@@ -250,10 +254,11 @@ def generate_heroes_background(family_members, api_key, session_id):
         
         # Import here to avoid circular imports
         try:
+            print("[DEBUG] Attempting to import generate_profiles_from_family_members_with_progress...")
             from generate_hero_profiles import generate_profiles_from_family_members_with_progress
-            print("Successfully imported progress function")
+            print("[DEBUG] Successfully imported progress function")
         except ImportError as e:
-            print(f"Import error: {e}")
+            print(f"[DEBUG] Import error: {e}")
             # Fallback to regular function
             from generate_hero_profiles import generate_profiles_from_family_members
             
@@ -281,11 +286,14 @@ def generate_heroes_background(family_members, api_key, session_id):
                     print(f"Hero completed: {hero_data.get('hero_name', 'Unknown')}")
         
         # Generate heroes with progress tracking
-        print("Starting hero generation with progress...")
+        print("[DEBUG] Starting hero generation with progress...")
+        print(f"[DEBUG] About to call generate_profiles_from_family_members_with_progress with {len(family_members)} members")
         heroes = generate_profiles_from_family_members_with_progress(family_members, api_key, update_progress)
         
+        print(f"[DEBUG] Hero generation returned. Heroes is None: {heroes is None}, Heroes length: {len(heroes) if heroes else 0}")
+        
         if heroes:
-            print(f"Generation completed successfully with {len(heroes)} heroes")
+            print(f"[DEBUG] Generation completed successfully with {len(heroes)} heroes")
             generation_progress[session_id]['status'] = 'completed'
             generation_progress[session_id]['completed_heroes'] = heroes
             
@@ -302,7 +310,10 @@ def generate_heroes_background(family_members, api_key, session_id):
             generation_progress[session_id]['error'] = 'Failed to generate heroes'
             
     except Exception as e:
+        import traceback
+        error_details = traceback.format_exc()
         print(f"Exception in background generation: {e}")
+        print(f"Full traceback:\n{error_details}")
         generation_progress[session_id]['status'] = 'error'
         generation_progress[session_id]['error'] = str(e)
 
@@ -392,8 +403,9 @@ def hero_generation_status():
     
     # Clean up if completed or errored and store in session
     if progress['status'] == 'completed':
-        session['generated_heroes'] = progress['completed_heroes']
-        print(f"Stored {len(progress['completed_heroes'])} heroes in session")
+        # Don't store full heroes in session (too large for cookies)
+        # Instead, they're already cached and we have the family_hash
+        print(f"Generated {len(progress['completed_heroes'])} heroes (stored in cache)")
         # Keep the progress for a bit longer in case of page reloads
     
     return jsonify(progress)
@@ -440,7 +452,13 @@ def hero_generation():
 @app.route('/create-conflict')
 def create_conflict():
     """Page for creating the adventure conflict."""
-    generated_heroes = session.get('generated_heroes', [])
+    # Load heroes from cache using family_hash instead of session
+    family_hash = session.get('family_hash')
+    generated_heroes = []
+    
+    if family_hash:
+        generated_heroes = load_heroes_from_cache(family_hash)
+    
     if not generated_heroes:
         flash('No heroes found! Please generate heroes first.')
         return redirect(url_for('enter_strengths'))
@@ -450,31 +468,123 @@ def create_conflict():
 @app.route('/select-heroes')
 def select_heroes():
     """Show hero selection page for creating adventures."""
-    # Get family heroes from session
-    family_heroes = session.get('generated_heroes', [])
-    
-    if not family_heroes:
-        flash('No family heroes found! Please generate some heroes first.')
+    # Load family heroes from cache instead of session
+    family_hash = session.get('family_hash')
+    family_heroes = []
+    if family_hash:
+        family_heroes = load_heroes_from_cache(family_hash) or []
+
+    # Load static heroes from profiles directory to act as a "bank" of heroes
+    static_heroes_bank = []
+    if os.path.exists(HERO_PROFILES_DIR):
+        profile_files = [f for f in os.listdir(HERO_PROFILES_DIR) if f.endswith('.json')]
+        profile_files.sort()
+        for filename in profile_files:
+            filepath = os.path.join(HERO_PROFILES_DIR, filename)
+            try:
+                with open(filepath, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                    # Normalize expected keys to keep template access consistent
+                    normalized = {
+                        'hero_name': data.get('hero_name'),
+                        'real_name': data.get('real_name'),
+                        'age': data.get('age'),
+                        'gender': data.get('gender'),
+                        'description': data.get('description'),
+                        'abilities': data.get('abilities'),
+                        'catchphrase': data.get('catchphrase'),
+                        'trading_card_image': data.get('trading_card_image')
+                    }
+                    static_heroes_bank.append(normalized)
+            except Exception as e:
+                app.logger.error(f"Error loading static profile {filename}: {e}")
+
+    # Load previously generated family heroes from cache files so they can be re-used
+    cached_heroes_bank = []
+    if os.path.exists(HERO_CACHE_DIR):
+        cache_files = [f for f in os.listdir(HERO_CACHE_DIR) if f.endswith('.json')]
+        for cache_filename in cache_files:
+            cache_path = os.path.join(HERO_CACHE_DIR, cache_filename)
+            try:
+                with open(cache_path, 'r', encoding='utf-8') as f:
+                    heroes_from_cache = json.load(f)
+                    if isinstance(heroes_from_cache, list):
+                        for h in heroes_from_cache:
+                            if isinstance(h, dict):
+                                cached_heroes_bank.append({
+                                    'hero_name': h.get('hero_name'),
+                                    'real_name': h.get('real_name'),
+                                    'age': h.get('age'),
+                                    'gender': h.get('gender'),
+                                    'description': h.get('description'),
+                                    'abilities': h.get('abilities'),
+                                    'catchphrase': h.get('catchphrase'),
+                                    'trading_card_image': h.get('trading_card_image')
+                                })
+            except Exception as e:
+                app.logger.error(f"Error reading cache file {cache_filename}: {e}")
+
+    # Merge family heroes first, then static bank heroes, avoiding duplicates by hero_name
+    def unique_by_name(heroes_list):
+        seen = set()
+        unique = []
+        for h in heroes_list:
+            name = h.get('hero_name') or h.get('real_name')
+            if name and name not in seen:
+                unique.append(h)
+                seen.add(name)
+        return unique
+
+    combined_heroes = unique_by_name(family_heroes + cached_heroes_bank + static_heroes_bank)
+
+    if not combined_heroes:
+        flash('No heroes available yet. Please generate some heroes first.')
         return redirect(url_for('home'))
-    
-    return render_template('select_heroes.html', heroes=family_heroes)
+
+    # Store the selectable hero bank in session so the create_script handler can map indices
+    session['selectable_heroes'] = combined_heroes
+
+    return render_template('select_heroes.html', heroes=combined_heroes)
 
 @app.route('/create-script', methods=['POST'])
 def create_script():
     selected_hero_indices = request.form.getlist('selected_heroes')
     conflict = request.form.get('conflict', '').strip()
+    try:
+        debug_conflict_preview = (conflict[:120] + '...') if len(conflict) > 120 else conflict
+        print(f"[DEBUG] /create-script: received selected_hero_indices={selected_hero_indices}, conflict_preview='{debug_conflict_preview}'")
+    except Exception as _e:
+        pass
     
     if not selected_hero_indices:
         flash('Please select at least one hero!')
         return redirect(url_for('generate_heroes'))
     
     # Get selected heroes from session
-    all_heroes = session.get('generated_heroes', [])
+    # Prefer the combined bank if available (from /select-heroes), otherwise load from cache
+    all_heroes = session.get('selectable_heroes')
+    if not all_heroes:
+        family_hash = session.get('family_hash')
+        if family_hash:
+            all_heroes = load_heroes_from_cache(family_hash) or []
+        else:
+            all_heroes = []
+    try:
+        print(f"[DEBUG] /create-script: available heroes in bank = {len(all_heroes)}")
+        print(f"[DEBUG] /create-script: available hero names = {[h.get('hero_name') for h in all_heroes]}")
+    except Exception as _e:
+        pass
     selected_heroes = [all_heroes[int(i)] for i in selected_hero_indices if int(i) < len(all_heroes)]
+    try:
+        print(f"[DEBUG] /create-script: selected heroes count = {len(selected_heroes)}")
+        print(f"[DEBUG] /create-script: selected hero names = {[h.get('hero_name') for h in selected_heroes]}")
+    except Exception as _e:
+        pass
     
     # Generate script using existing logic
     from generate_comic_script import generate_script_from_heroes
     api_key = session.get('api_key')
+    print(f"[DEBUG] /create-script: calling generate_script_from_heroes with {len(selected_heroes)} hero(es)")
     script_content = generate_script_from_heroes(selected_heroes, conflict, api_key)
     
     if not script_content:
@@ -566,9 +676,17 @@ def list_profiles():
                              session_id in generation_progress and 
                              generation_progress[session_id]['status'] == 'generating')
     
-    # Load family-generated heroes from session first
-    session_heroes = session.get('generated_heroes', [])
-    for hero in session_heroes:
+    # Load family-generated heroes from cache instead of session
+    family_hash = session.get('family_hash')
+    session_heroes = []
+    if family_hash:
+        session_heroes = load_heroes_from_cache(family_hash) or []
+    
+    # Store the full hero list in session temporarily for the view_family_hero route
+    # This is just for the profiles page, not for create-conflict
+    session['current_family_heroes'] = session_heroes
+    
+    for hero_index, hero in enumerate(session_heroes):
         profiles_data.append({
             "filename": None,  # Mark as session-based hero
             "hero_name": hero.get("hero_name", "Unknown Hero"),
@@ -579,7 +697,8 @@ def list_profiles():
             "description": hero.get("description"),
             "abilities": hero.get("abilities"),
             "catchphrase": hero.get("catchphrase"),
-            "is_family_hero": True
+            "is_family_hero": True,
+            "hero_index": hero_index  # Add the actual index for linking
         })
     
     # Only load static heroes if no family heroes exist (to avoid duplicates)
@@ -617,7 +736,15 @@ def list_profiles():
 @app.route('/family-hero/<int:hero_index>')
 def view_family_hero(hero_index):
     """View individual family hero details."""
-    family_heroes = session.get('generated_heroes', [])
+    # Load from cache instead of session
+    family_hash = session.get('family_hash')
+    family_heroes = []
+    if family_hash:
+        family_heroes = load_heroes_from_cache(family_hash) or []
+    
+    # Fallback to current_family_heroes if available (from profiles page)
+    if not family_heroes:
+        family_heroes = session.get('current_family_heroes', [])
     
     if hero_index < 0 or hero_index >= len(family_heroes):
         abort(404)

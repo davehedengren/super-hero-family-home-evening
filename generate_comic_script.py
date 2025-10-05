@@ -137,29 +137,46 @@ def generate_script_from_heroes(selected_heroes, conflict_description="", api_ke
         hero_profiles_str += f"Hero Name: {hero.get('hero_name', 'Unknown')}\n"
         hero_profiles_str += f"Real Name: {hero.get('real_name', 'Unknown')}\n"
         hero_profiles_str += f"Age: {hero.get('age', 'Unknown')}\n"
+        hero_profiles_str += f"Gender: {hero.get('gender', 'Unknown')}\n"
         hero_profiles_str += f"Description: {hero.get('description', 'Unknown')}\n"
+        if hero.get('origin_story'):
+            hero_profiles_str += f"Origin Story: {hero.get('origin_story')}\n"
         hero_profiles_str += f"Abilities: {', '.join(hero.get('abilities', []))}\n"
         hero_profiles_str += f"Catchphrase: {hero.get('catchphrase', 'Unknown')}\n"
 
     rendered_prompt = template.render(
-        hero_profiles=hero_profiles_str,
+        hero_profiles_summary=hero_profiles_str,
         conflict_description=conflict_description,
         num_heroes=len(selected_heroes)
     )
 
+    # Debug preview of what we send to the model
+    try:
+        preview = rendered_prompt[:2000]
+        suffix = "... [TRIMMED]" if len(rendered_prompt) > 2000 else ""
+        print("[DEBUG] generate_script_from_heroes: prompt preview (first 2k chars)\n" + preview + suffix)
+    except Exception as _e:
+        pass
+
     print(f"Sending request to OpenAI API (model: {MODEL_NAME}) for script generation...")
     try:
+        print(f"[DEBUG] generate_script_from_heroes: invoking OpenAI with {len(selected_heroes)} hero(es)")
         response = script_client.chat.completions.create(
             model=MODEL_NAME,
             messages=[
-                {"role": "system", "content": "You are a creative writer who specializes in family-friendly superhero adventures that can be acted out as scripts. Include the real names of family members in parentheses after character names when they speak."},
+                {"role": "system", "content": "You are a professional scriptwriter. Output ONLY the script in the requested format. Do NOT ask clarifying questions. Use the exact provided heroes and make cheerful assumptions if anything is ambiguous. Include real names in parentheses after character names when they speak (if available)."},
                 {"role": "user", "content": rendered_prompt}
             ]
+            # Note: GPT-5 only supports temperature=1.0 (default), so we don't specify it
         )
         
         if response.choices and response.choices[0].message and response.choices[0].message.content:
             script_content = response.choices[0].message.content
             print("Successfully generated comic script.")
+            try:
+                print("[DEBUG] generate_script_from_heroes: script preview (first 400 chars)\n" + script_content[:400])
+            except Exception as _e:
+                pass
             return script_content
         else:
             print("Error: No content in LLM response or unexpected response structure.")
